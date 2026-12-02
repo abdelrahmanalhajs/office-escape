@@ -16,3 +16,5 @@ English version: https://abdelrahmanalhajs.github.io/office-escape/en/
 لوحة النتايج المشتركة ودخول السباق من الموبايل شغالين في نسخة Claude بس.
 
 النسخة الإنجليزية بتتبني من المصدر العربي بـ `python3 i18n/build_en.py` (الترجمات في `i18n/en/`).
+
+الصوت: كل المؤثرات بتتولّد في المتصفح بـ Web Audio (مفيش ملفات صوت ولا ترخيص مطلوب)، واللوجو SVG جوه `index.html`. زرار الكتم تحت على الشمال/اليمين محفوظ في `localStorage` (`oe-mute`).
