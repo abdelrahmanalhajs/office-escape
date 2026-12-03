@@ -129,6 +129,8 @@ a{color:var(--accent)}
 .track span{padding:.1em .7em;border-radius:99px;border:1.5px solid var(--line);color:var(--muted);white-space:nowrap}
 .track span.on{background:var(--hi);color:var(--hi-ink);border-color:var(--hi);font-weight:700}
 .track span.done{color:var(--ok);border-color:var(--ok)}
+.mutebtn{position:fixed;inset-inline-start:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0003}
+.mutebtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .hud-r{display:flex;gap:8px;align-items:center}
 .bagbtn{position:relative}
 .bagbtn .n{position:absolute;top:-6px;left:-6px;background:var(--hi);color:var(--hi-ink);border-radius:99px;font-size:.72rem;min-width:1.4em;height:1.4em;display:grid;place-items:center;font-weight:700}
@@ -505,6 +507,7 @@ a{color:var(--accent)}
 </div>
 <div id="modalRoot"></div>
 <div id="vig" aria-hidden="true"></div>
+<button id="muteBtn" class="mutebtn" type="button"></button>
 <div dir="rtl" lang="ar"><button id="chatFab" class="chatfab" type="button" hidden>شات الفريق<span class="n" hidden></span></button><aside id="chat" class="chat" aria-label="شات الفريق" hidden></aside></div>
 <canvas id="confetti" hidden></canvas>
 
@@ -552,9 +555,10 @@ const SFX={
   stone(){noise(0,.6,{freq:150,q:.5,vol:.6});tone(60,0,.5,{type:'triangle',vol:.2})},
   drip(){tone(1400,0,.12,{type:'sine',vol:.12,slide:-900})},
 };
-const AUD={};
-function audInit(){['bell','clap','laugh','door','horn','meow','wave','bird'].forEach(n=>{try{const a=new Audio();a.preload='auto';a.addEventListener('canplaythrough',()=>{AUD[n]=a},{once:true});a.src='sounds/'+n+'.mp3';}catch(e){}});}
-const sfx=n=>{try{if(AUD[n]){const a=AUD[n].cloneNode();a.volume=.85;a.play().catch(()=>{});}else SFX[n]&&SFX[n]()}catch(e){} if(n==='find'||n==='ok'||n==='magic')burst(); if(n==='unlock'||n==='tada')vig('good'); if(n==='bad'||n==='alarm')vig('bad');};
+let MUTED=false;try{MUTED=localStorage.getItem('oe-mute')==='1'}catch(e){}
+function muteInit(){const b=$('#muteBtn');if(!b)return;const paint=()=>{b.textContent=MUTED?'🔇':'🔊';b.setAttribute('aria-pressed',String(MUTED));b.setAttribute('aria-label',MUTED?'الصوت متقفل، دوس تشغّله':'الصوت شغال، دوس تكتمه');};
+  b.onclick=()=>{MUTED=!MUTED;try{localStorage.setItem('oe-mute',MUTED?'1':'0')}catch(e){}paint();if(!MUTED)sfx('click');};paint();}
+const sfx=n=>{try{if(!MUTED&&SFX[n])SFX[n]()}catch(e){} if(n==='find'||n==='ok'||n==='magic')burst(); if(n==='unlock'||n==='tada')vig('good'); if(n==='bad'||n==='alarm')vig('bad');};
 
 /* ---------- visual effects ---------- */
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1142,8 +1146,8 @@ function boot(){
   hot?.snapshot?.(()=>({S}));
   const startUp=d=>{if(d&&d.S)S=d.S;onRoute();};
   hot?.ready?hot.ready(startUp):startUp(hot?.data??{});
-  $('#hudBag').onclick=bagModal;$('#hudCode').onclick=qrModal;audInit();
-  const li=new Image();li.onload=()=>{LOGOIMG=true;$('#hudLogo').innerHTML=LOGO(true);if(route.view==='home')home();};li.src='logo.png';$('#hudLogo').innerHTML=LOGO(true);
+  $('#hudBag').onclick=bagModal;$('#hudCode').onclick=qrModal;muteInit();
+  $('#hudLogo').innerHTML=LOGO(true);
   $('#chatFab').onclick=()=>{CHAT.open=true;chatUI();setTimeout(()=>{const i=$('#chatIn');i&&i.focus({preventScroll:true})},50);};
 }
 return {register,boot,H,esc,digits,sfx,prism,RACE,DBX,shuffle,RND,slot,sceneOpen,art,trim,get S(){return S},TAB};
